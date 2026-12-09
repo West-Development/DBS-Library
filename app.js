@@ -34,10 +34,10 @@ function setSavedAccount(acc) {
 function renderAccountHeader() {
   const acc = getSavedAccount();
   const btn = document.getElementById('gh-link-btn');
-  const authorInput = document.getElementById('bp-author');
+  const authorInput = document.getElementById('sub-author');
   if (btn) {
     if (acc && acc.username) {
-      btn.innerHTML = `<img src="${acc.avatarUrl || ''}" alt="" style="width:20px;height:20px;border-radius:50%;object-fit:cover;display:${acc.avatarUrl ? 'inline-block' : 'none'};" /><span>@${escapeHtml(acc.username)}</span>`;
+      btn.innerHTML = `<span class="gh-avatar-dot" style="background-image:url('${acc.avatarUrl || ''}')"></span><span>@${escapeHtml(acc.username)}</span>`;
     } else {
       btn.innerHTML = `<span>Link GitHub Account</span>`;
     }
@@ -53,28 +53,28 @@ window.openGh = function () {
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'gh-link-modal';
-    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;';
+    modal.className = 'modal-backdrop';
     modal.innerHTML = `
-      <div style="background:#18181f;border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:24px;width:100%;max-width:440px;color:#f4f4f6;box-shadow:0 24px 60px rgba(0,0,0,0.65);display:flex;flex-direction:column;gap:14px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          <h3 style="margin:0;font-size:17px;font-weight:700;">Link GitHub Account</h3>
-          <button type="button" onclick="window.closeGh()" style="background:transparent;border:none;color:#a1a1aa;font-size:20px;cursor:pointer;">&times;</button>
+      <div class="modal-card">
+        <div class="modal-top">
+          <h3>Link GitHub Account</h3>
+          <button type="button" class="icon-close-btn" onclick="window.closeGh()">&times;</button>
         </div>
-        <p style="margin:0;font-size:12.5px;color:#a1a1aa;line-height:1.5;">Link your GitHub username to track your past submissions in <b>My Uploads</b> and auto-fill your creator name.</p>
-        <div style="display:flex;flex-direction:column;gap:6px;">
-          <label style="font-size:12px;font-weight:600;color:#d4d4d8;">GitHub Username *</label>
-          <input id="gh-modal-username" type="text" placeholder="e.g. WestDevs" style="background:#23232c;border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:10px 12px;color:#fff;font-size:13px;outline:none;" />
+        <p class="modal-desc">Enter your GitHub username so your uploads are credited to you and tracked under <b>My Uploads</b>.</p>
+        <div class="form-group">
+          <label for="gh-modal-username">GitHub Username *</label>
+          <input id="gh-modal-username" type="text" placeholder="e.g. WestDevs" />
         </div>
-        <div style="display:flex;flex-direction:column;gap:6px;">
-          <label style="font-size:12px;font-weight:600;color:#d4d4d8;">Personal Access Token (Optional — for 1-click direct upload)</label>
-          <input id="gh-modal-token" type="password" placeholder="ghp_... (leave blank to submit via GitHub web)" style="background:#23232c;border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:10px 12px;color:#fff;font-size:13px;outline:none;" />
+        <div class="form-group">
+          <label for="gh-modal-token">GitHub Personal Access Token (Optional — for 1-Click Direct Upload)</label>
+          <input id="gh-modal-token" type="password" placeholder="ghp_... (leave blank to submit via GitHub web)" />
         </div>
-        <div id="gh-modal-status" style="font-size:12px;color:#f87171;display:none;"></div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px;">
-          <button type="button" id="gh-modal-unlink" onclick="window.unlinkGh()" style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.35);color:#f87171;padding:9px 14px;border-radius:8px;font-weight:600;cursor:pointer;display:none;">Unlink</button>
-          <div style="display:flex;gap:8px;margin-left:auto;">
-            <button type="button" onclick="window.closeGh()" style="background:#24242d;border:1px solid rgba(255,255,255,0.08);color:#e4e4e7;padding:9px 14px;border-radius:8px;font-weight:600;cursor:pointer;">Cancel</button>
-            <button type="button" onclick="window.saveGh()" style="background:#16a34a;border:none;color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;cursor:pointer;">Save Account</button>
+        <div id="gh-modal-status" class="alert-box error" style="display:none;"></div>
+        <div class="modal-actions" style="justify-content:space-between;">
+          <button type="button" id="gh-modal-unlink" class="danger-btn" onclick="window.unlinkGh()" style="display:none;">Unlink Account</button>
+          <div style="display:flex;gap:10px;margin-left:auto;">
+            <button type="button" class="secondary-btn" onclick="window.closeGh()">Cancel</button>
+            <button type="button" class="primary-submit-btn" style="width:auto;" onclick="window.saveGh()">Save Account</button>
           </div>
         </div>
       </div>`;
@@ -88,6 +88,7 @@ window.openGh = function () {
   document.getElementById('gh-modal-unlink').style.display = acc?.username ? 'inline-block' : 'none';
   modal.style.display = 'flex';
 };
+
 window.closeGh = function () {
   const modal = document.getElementById('gh-link-modal');
   if (modal) modal.style.display = 'none';
@@ -119,7 +120,6 @@ window.saveGh = async function () {
   window.closeGh();
   renderCatalog();
 };
-
 function escapeHtml(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -149,11 +149,11 @@ function scanForMalware(jsonString) {
 }
 
 function buildFinalBlueprint() {
-  const title = (document.getElementById('bp-title')?.value || '').trim();
-  const author = (document.getElementById('bp-author')?.value || '').trim();
-  const description = (document.getElementById('bp-desc')?.value || '').trim();
-  const typeRaw = (document.getElementById('bp-type')?.value || 'command').toLowerCase();
-  const rawCode = (document.getElementById('bp-code')?.value || '').trim();
+  const title = (document.getElementById('sub-title')?.value || '').trim();
+  const author = (document.getElementById('sub-author')?.value || '').trim();
+  const description = (document.getElementById('sub-desc')?.value || '').trim();
+  const typeRaw = (document.getElementById('sub-type')?.value || 'command').toLowerCase();
+  const rawCode = (document.getElementById('sub-code')?.value || '').trim();
 
   const type = typeRaw === 'event' ? 'event' : typeRaw === 'plugin' ? 'plugin' : 'command';
   const category = type === 'event' ? 'events' : type === 'plugin' ? 'plugins' : 'commands';
@@ -171,48 +171,71 @@ function buildFinalBlueprint() {
     }
   }
 
+  const slug = slugify(title) || 'untitled';
   return {
     blueprint: { name: title, description, author, type, category, tag: 'Community', actions },
     category,
-    slug: slugify(title),
+    slug,
     parseError
   };
 }
 
+window.formatCode = function () {
+  const codeEl = document.getElementById('sub-code');
+  if (!codeEl || !codeEl.value.trim()) return;
+  try {
+    const cleaned = cleanEmptyKeys(JSON.parse(codeEl.value));
+    codeEl.value = JSON.stringify(cleaned, null, 2);
+  } catch (_) {}
+  updatePreviewAndAudit();
+};
+
 function updatePreviewAndAudit() {
-  const { blueprint, parseError } = buildFinalBlueprint();
+  const { blueprint, category, slug, parseError } = buildFinalBlueprint();
   const pretty = JSON.stringify(blueprint, null, 2);
-  const previewEl = document.getElementById('bp-preview');
-  const auditEl = document.getElementById('bp-audit');
+  const previewEl = document.getElementById('sub-preview');
+  const auditEl = document.getElementById('sub-audit');
+  const pathEl = document.getElementById('sub-target-path');
+  const countEl = document.getElementById('sub-action-count');
+
   if (previewEl) previewEl.textContent = pretty;
+  if (pathEl) pathEl.textContent = `${category}/${slug}.json`;
+  if (countEl) countEl.textContent = String(blueprint.actions.length);
   if (!auditEl) return;
 
+  if (!document.getElementById('sub-code')?.value.trim()) {
+    auditEl.className = 'security-badge pending';
+    auditEl.innerHTML = '<span class="sec-dot"></span><span>Waiting for valid blueprint code...</span>';
+    return;
+  }
+
   if (parseError) {
-    auditEl.style.cssText = 'padding:10px 12px;border-radius:8px;font-size:12px;font-weight:600;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.35);color:#f87171;';
-    auditEl.textContent = 'JSON Error: ' + parseError;
+    auditEl.className = 'security-badge danger';
+    auditEl.innerHTML = `<span class="sec-dot"></span><span>JSON Error: ${escapeHtml(parseError)}</span>`;
     return;
   }
 
   const flags = scanForMalware(pretty);
   if (flags.length > 0) {
-    auditEl.style.cssText = 'padding:10px 12px;border-radius:8px;font-size:12px;font-weight:600;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.35);color:#f87171;';
-    auditEl.textContent = 'Blocked — Security Flag: ' + flags.join(' | ');
+    auditEl.className = 'security-badge danger';
+    auditEl.innerHTML = `<span class="sec-dot"></span><span>Blocked — ${escapeHtml(flags.join(' | '))}</span>`;
   } else {
-    auditEl.style.cssText = 'padding:10px 12px;border-radius:8px;font-size:12px;font-weight:600;background:rgba(34,197,94,0.14);border:1px solid rgba(34,197,94,0.35);color:#4ade80;';
-    auditEl.textContent = `Security Check Passed — ${blueprint.actions.length} valid action(s) ready`;
+    auditEl.className = 'security-badge clean';
+    auditEl.innerHTML = `<span class="sec-dot"></span><span>Security Check Passed — ${blueprint.actions.length} valid action(s) ready</span>`;
   }
 }
+
 window.submitBlueprint = async function () {
   const { blueprint, category, slug, parseError } = buildFinalBlueprint();
-  const statusEl = document.getElementById('bp-submit-status');
+  const statusEl = document.getElementById('sub-status');
   const showMsg = (msg, isErr = true) => {
     if (!statusEl) return alert(msg);
     statusEl.style.display = 'block';
-    statusEl.style.color = isErr ? '#f87171' : '#4ade80';
+    statusEl.className = `alert-box ${isErr ? 'error' : 'success'}`;
     statusEl.innerHTML = msg;
   };
 
-  if (!blueprint.name || !slug) return showMsg('Please enter a valid Blueprint Title before submitting.');
+  if (!blueprint.name || slug === 'untitled') return showMsg('Please enter a valid Blueprint Title before submitting.');
   if (!blueprint.author) return showMsg('Please enter your Creator / Author Name (or link your GitHub account).');
   if (!blueprint.description) return showMsg('Please enter a short Description.');
   if (parseError) return showMsg(parseError);
@@ -255,17 +278,19 @@ window.submitBlueprint = async function () {
 
 window.switchTab = function (tab) {
   currentTab = tab;
-  document.querySelectorAll('[data-tab]').forEach((btn) => btn.classList.toggle('active', btn.getAttribute('data-tab') === tab));
+  document.querySelectorAll('.nav-tab').forEach((btn) => btn.classList.toggle('active', btn.getAttribute('data-tab') === tab));
   const browseView = document.getElementById('view-browse');
   const submitView = document.getElementById('view-submit');
-  if (browseView) browseView.style.display = tab === 'submit' ? 'none' : 'block';
-  if (submitView) submitView.style.display = tab === 'submit' ? 'block' : 'none';
+  const mineBanner = document.getElementById('mine-banner');
+  if (browseView) browseView.classList.toggle('active', tab !== 'submit');
+  if (submitView) submitView.classList.toggle('active', tab === 'submit');
+  if (mineBanner) mineBanner.style.display = tab === 'mine' ? 'flex' : 'none';
   if (tab !== 'submit') renderCatalog();
 };
 
 window.setFilter = function (filter) {
   currentFilter = filter;
-  document.querySelectorAll('[data-filter]').forEach((btn) => btn.classList.toggle('active', btn.getAttribute('data-filter') === filter));
+  document.querySelectorAll('.filter-pill').forEach((btn) => btn.classList.toggle('active', btn.getAttribute('data-filter') === filter));
   renderCatalog();
 };
 
@@ -294,12 +319,12 @@ function renderCatalog() {
   if (countEl) countEl.textContent = `${filtered.length} Blueprint${filtered.length === 1 ? '' : 's'}`;
 
   if (currentTab === 'mine' && !acc?.username) {
-    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px 20px;background:#1a1a20;border:1px dashed rgba(255,255,255,0.12);border-radius:12px;color:#a1a1aa;">Link your GitHub account in the top-right corner to view your uploaded commands, events, and plugins.</div>`;
+    grid.innerHTML = `<div class="empty-state">Link your GitHub account in the top-right corner to view your uploaded commands, events, and plugins.</div>`;
     return;
   }
 
   if (!filtered.length) {
-    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px 20px;background:#1a1a20;border:1px dashed rgba(255,255,255,0.12);border-radius:12px;color:#a1a1aa;">No blueprints found matching your filter.</div>`;
+    grid.innerHTML = `<div class="empty-state">No blueprints found matching your filter.</div>`;
     return;
   }
 
@@ -308,17 +333,17 @@ function renderCatalog() {
     const kind = (item.type || 'command').toUpperCase();
     const steps = Array.isArray(item.actions) ? item.actions.length : 0;
     return `
-      <div class="lib-card" style="background:#1a1a20;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;">
-        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+      <div class="bp-card">
+        <div class="bp-card-top">
           <div>
-            <div style="font-size:15px;font-weight:700;color:#f4f4f6;">${escapeHtml(item.name)}</div>
-            <div style="font-size:11.5px;color:#71717a;margin-top:2px;">by ${escapeHtml(item.author || 'Community')} • ${steps} action${steps === 1 ? '' : 's'}</div>
+            <div class="bp-title">${escapeHtml(item.name)}</div>
+            <div class="bp-author">by ${escapeHtml(item.author || 'Community')} • ${steps} action${steps === 1 ? '' : 's'}</div>
           </div>
-          <span style="font-size:10px;font-weight:800;letter-spacing:0.06em;padding:3px 9px;border-radius:999px;background:rgba(34,197,94,0.14);border:1px solid rgba(34,197,94,0.32);color:#4ade80;">${escapeHtml(kind)}</span>
+          <span class="type-badge">${escapeHtml(kind)}</span>
         </div>
-        <div style="font-size:12.5px;color:#a1a1aa;line-height:1.5;">${escapeHtml(item.description || 'No description provided.')}</div>
-        <div style="display:flex;gap:8px;margin-top:auto;padding-top:6px;">
-          <button type="button" onclick="window.copyBlueprintJson(${origIdx})" style="flex:1;background:#16a34a;border:none;color:#fff;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">Copy JSON</button>
+        <div class="bp-desc">${escapeHtml(item.description || 'No description provided.')}</div>
+        <div class="bp-actions">
+          <button type="button" class="primary-submit-btn" style="padding:8px 12px;font-size:12px;" onclick="window.copyBlueprintJson(${origIdx})">Copy JSON</button>
         </div>
       </div>`;
   }).join('');
@@ -326,25 +351,22 @@ function renderCatalog() {
 
 async function initLibrarySite() {
   renderAccountHeader();
-  ['bp-title', 'bp-author', 'bp-desc', 'bp-type', 'bp-code'].forEach((id) => {
+  ['sub-title', 'sub-author', 'sub-desc', 'sub-type', 'sub-code'].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('input', updatePreviewAndAudit);
   });
-  const searchEl = document.getElementById('library-search');
-  if (searchEl) searchEl.addEventListener('input', renderCatalog);
-  updatePreviewAndAudit();
-
-  try {
-    let res = await fetch('./catalog.json?t=' + Date.now());
-    if (!res.ok) res = await fetch(RAW_CATALOG_URL + '?t=' + Date.now());
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data)) catalogItems = data;
-    }
-  } catch (_) {}
-  renderCatalog();
+const searchEl = document.getElementById('library-search');
+if (searchEl) searchEl.addEventListener('input', renderCatalog);
+updatePreviewAndAudit();
+try {
+let res = await fetch('./catalog.json?t=' + Date.now());
+if (!res.ok) res = await fetch(RAW_CATALOG_URL + '?t=' + Date.now());
+if (res.ok) {
+const data = await res.json();
+if (Array.isArray(data)) catalogItems = data;
 }
-
+} catch (_) {}
+renderCatalog();
+}
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initLibrarySite);
 else initLibrarySite();
-
