@@ -4,11 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Discord Bot Studio — Community Library</title>
+  <base href="https://github.io" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-
-  <!-- TOP NAVBAR -->
   <header class="topbar">
     <div class="brand">
       <div class="brand-badge">DBS</div>
@@ -18,22 +17,17 @@
       </div>
       <span id="library-count" class="count-pill">0 Blueprints</span>
     </div>
-
     <nav class="nav-tabs">
       <button type="button" class="nav-tab active" data-tab="browse" onclick="window.switchTab('browse')">Browse Library</button>
       <button type="button" class="nav-tab" data-tab="submit" onclick="window.switchTab('submit')">Submit Blueprint</button>
       <button type="button" class="nav-tab" data-tab="mine" onclick="window.switchTab('mine')">My Uploads</button>
     </nav>
-
     <button type="button" id="gh-link-btn" class="gh-btn" onclick="window.openGh()">
       <span>Link GitHub Account</span>
     </button>
   </header>
 
-  <!-- MAIN CONTAINER -->
   <main class="container">
-
-    <!-- BROWSE & MY UPLOADS VIEW -->
     <section id="view-browse" class="view active">
       <div id="mine-banner" class="mine-header" style="display:none; margin-bottom:20px;">
         <div>
@@ -41,7 +35,6 @@
           <p style="font-size:13px; color:#a1a1aa; margin-top:4px;">View and track every command, event, and plugin credited to your GitHub username.</p>
         </div>
       </div>
-
       <div id="browse-toolbar" class="toolbar">
         <div class="filter-pills">
           <button type="button" class="filter-pill active" data-filter="all" onclick="window.setFilter('all')">All</button>
@@ -51,20 +44,16 @@
         </div>
         <input type="text" id="library-search" class="search-input" placeholder="Search blueprints, authors, descriptions..." />
       </div>
-
       <div id="library-grid" class="card-grid"></div>
     </section>
 
-    <!-- SUBMIT BLUEPRINT VIEW -->
     <section id="view-submit" class="view">
       <div class="submit-layout">
-        <!-- LEFT FORM -->
         <div class="panel-card">
           <div class="panel-header">
             <h2>Submit a Community Blueprint</h2>
             <p>Fill out your details and paste your exported Studio JSON or actions array below. Headers are generated automatically.</p>
           </div>
-
           <div class="form-row-2">
             <div class="form-group">
               <label for="sub-author">Creator / Author Name *</label>
@@ -79,17 +68,14 @@
               </select>
             </div>
           </div>
-
           <div class="form-group">
             <label for="sub-title">Blueprint Title *</label>
             <input type="text" id="sub-title" placeholder="e.g. Advanced Ticket System" />
           </div>
-
           <div class="form-group">
             <label for="sub-desc">Description *</label>
             <input type="text" id="sub-desc" placeholder="What does this command, event, or plugin do?" />
           </div>
-
           <div class="form-group">
             <div class="label-row">
               <label for="sub-code">Blueprint JSON or Actions Array *</label>
@@ -97,34 +83,27 @@
             </div>
             <textarea id="sub-code" rows="11" placeholder='Paste your exported JSON or ["actions"] array here...'></textarea>
           </div>
-
           <div id="sub-status" class="alert-box" style="display:none;"></div>
-
           <button type="button" class="primary-submit-btn" onclick="window.submitBlueprint()">Submit Blueprint to DBS-Library</button>
         </div>
 
-        <!-- RIGHT PREVIEW & SECURITY -->
         <div class="panel-card">
           <div class="panel-header">
             <h2>Live File Preview &amp; Security Audit</h2>
             <p>Every submission is automatically scanned for webhooks, token grabbers, and malicious shell execution.</p>
           </div>
-
           <div id="sub-audit" class="security-badge pending">
             <span class="sec-dot"></span>
             <span>Waiting for valid blueprint code...</span>
           </div>
-
           <div class="preview-meta">
             <span>Target Path: <strong id="sub-target-path">commands/untitled.json</strong></span>
             <span>Actions: <strong id="sub-action-count">0</strong></span>
           </div>
-
           <pre id="sub-preview" class="code-preview">{}</pre>
         </div>
       </div>
     </section>
-
   </main>
 
   <script src="./app.js"></script>

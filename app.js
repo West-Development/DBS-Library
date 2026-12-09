@@ -1,6 +1,6 @@
 const REPO_OWNER = 'West-Development';
 const REPO_NAME = 'DBS-Library';
-const RAW_CATALOG_URL = `https://githubusercontent.com{REPO_OWNER}/${REPO_NAME}/main/catalog.json`;
+const RAW_CATALOG_URL = 'https://githubusercontent.com' + REPO_OWNER + '/' + REPO_NAME + '/main/catalog.json';
 const STORAGE_KEY = 'dbs_library_gh_account';
 
 let catalogItems = [];
@@ -18,11 +18,7 @@ const DANGEROUS_PATTERNS = [
 ];
 
 function getSavedAccount() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-  } catch (_) {
-    return null;
-  }
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (_) { return null; }
 }
 
 function setSavedAccount(acc) {
@@ -37,9 +33,9 @@ function renderAccountHeader() {
   const authorInput = document.getElementById('sub-author');
   if (btn) {
     if (acc && acc.username) {
-      btn.innerHTML = `<span class="gh-avatar-dot" style="background-image:url('${acc.avatarUrl || ''}')"></span><span>@${escapeHtml(acc.username)}</span>`;
+      btn.innerHTML = '<span class="gh-avatar-dot" style="background-image:url(\'' + (acc.avatarUrl || '') + '\')"></span><span>@' + escapeHtml(acc.username) + '</span>';
     } else {
-      btn.innerHTML = `<span>Link GitHub Account</span>`;
+      btn.innerHTML = '<span>Link GitHub Account</span>';
     }
   }
   if (authorInput && acc && acc.username && !authorInput.value.trim()) {
@@ -47,45 +43,44 @@ function renderAccountHeader() {
     updatePreviewAndAudit();
   }
 }
-
 window.openGh = function () {
   let modal = document.getElementById('gh-link-modal');
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'gh-link-modal';
     modal.className = 'modal-backdrop';
-    modal.innerHTML = `
-      <div class="modal-card">
-        <div class="modal-top">
-          <h3>Link GitHub Account</h3>
-          <button type="button" class="icon-close-btn" onclick="window.closeGh()">&times;</button>
-        </div>
-        <p class="modal-desc">Enter your GitHub username so your uploads are credited to you and tracked under <b>My Uploads</b>.</p>
-        <div class="form-group">
-          <label for="gh-modal-username">GitHub Username *</label>
-          <input id="gh-modal-username" type="text" placeholder="e.g. WestDevs" />
-        </div>
-        <div class="form-group">
-          <label for="gh-modal-token">GitHub Personal Access Token (Optional — for 1-Click Direct Upload)</label>
-          <input id="gh-modal-token" type="password" placeholder="ghp_... (leave blank to submit via GitHub web)" />
-        </div>
-        <div id="gh-modal-status" class="alert-box error" style="display:none;"></div>
-        <div class="modal-actions" style="justify-content:space-between;">
-          <button type="button" id="gh-modal-unlink" class="danger-btn" onclick="window.unlinkGh()" style="display:none;">Unlink Account</button>
-          <div style="display:flex;gap:10px;margin-left:auto;">
-            <button type="button" class="secondary-btn" onclick="window.closeGh()">Cancel</button>
-            <button type="button" class="primary-submit-btn" style="width:auto;" onclick="window.saveGh()">Save Account</button>
-          </div>
-        </div>
-      </div>`;
-    modal.addEventListener('click', (e) => { if (e.target === modal) window.closeGh(); });
+    modal.innerHTML =
+      '<div class="modal-card">' +
+        '<div class="modal-top">' +
+          '<h3>Link GitHub Account</h3>' +
+          '<button type="button" class="icon-close-btn" onclick="window.closeGh()">&times;</button>' +
+        '</div>' +
+        '<p class="modal-desc">Enter your GitHub username so your uploads are credited to you and tracked under <b>My Uploads</b>.</p>' +
+        '<div class="form-group">' +
+          '<label for="gh-modal-username">GitHub Username *</label>' +
+          '<input id="gh-modal-username" type="text" placeholder="e.g. WestDevs" />' +
+        '</div>' +
+        '<div class="form-group">' +
+          '<label for="gh-modal-token">GitHub Personal Access Token (Optional — for 1-Click Direct Upload)</label>' +
+          '<input id="gh-modal-token" type="password" placeholder="ghp_... (leave blank to submit via GitHub web)" />' +
+        '</div>' +
+        '<div id="gh-modal-status" class="alert-box error" style="display:none;"></div>' +
+        '<div class="modal-actions" style="justify-content:space-between;">' +
+          '<button type="button" id="gh-modal-unlink" class="danger-btn" onclick="window.unlinkGh()" style="display:none;">Unlink Account</button>' +
+          '<div style="display:flex;gap:10px;margin-left:auto;">' +
+            '<button type="button" class="secondary-btn" onclick="window.closeGh()">Cancel</button>' +
+            '<button type="button" class="primary-submit-btn" style="width:auto;" onclick="window.saveGh()">Save Account</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    modal.addEventListener('click', function (e) { if (e.target === modal) window.closeGh(); });
     document.body.appendChild(modal);
   }
   const acc = getSavedAccount();
   document.getElementById('gh-modal-status').style.display = 'none';
-  document.getElementById('gh-modal-username').value = acc?.username || '';
-  document.getElementById('gh-modal-token').value = acc?.token || '';
-  document.getElementById('gh-modal-unlink').style.display = acc?.username ? 'inline-block' : 'none';
+  document.getElementById('gh-modal-username').value = (acc && acc.username) || '';
+  document.getElementById('gh-modal-token').value = (acc && acc.token) || '';
+  document.getElementById('gh-modal-unlink').style.display = (acc && acc.username) ? 'inline-block' : 'none';
   modal.style.display = 'flex';
 };
 
@@ -108,24 +103,20 @@ window.saveGh = async function () {
     if (statusEl) { statusEl.textContent = 'Please enter your GitHub username.'; statusEl.style.display = 'block'; }
     return;
   }
-  let avatarUrl = `https://github.com{encodeURIComponent(username)}.png?size=64`;
+  let avatarUrl = 'https://github.com' + encodeURIComponent(username) + '.png?size=64';
   try {
-    const res = await fetch(`https://github.com{encodeURIComponent(username)}`);
+    const res = await fetch('https://github.com' + encodeURIComponent(username));
     if (res.ok) {
       const data = await res.json();
       if (data.avatar_url) avatarUrl = data.avatar_url;
     }
   } catch (_) {}
-  setSavedAccount({ username, avatarUrl, token });
+  setSavedAccount({ username: username, avatarUrl: avatarUrl, token: token });
   window.closeGh();
   renderCatalog();
 };
 function escapeHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+  return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function slugify(text) {
@@ -145,7 +136,7 @@ function cleanEmptyKeys(obj) {
 }
 
 function scanForMalware(jsonString) {
-  return DANGEROUS_PATTERNS.filter((r) => r.regex.test(jsonString)).map((r) => r.reason);
+  return DANGEROUS_PATTERNS.filter(function (r) { return r.regex.test(jsonString); }).map(function (r) { return r.reason; });
 }
 
 function buildFinalBlueprint() {
@@ -173,10 +164,10 @@ function buildFinalBlueprint() {
 
   const slug = slugify(title) || 'untitled';
   return {
-    blueprint: { name: title, description, author, type, category, tag: 'Community', actions },
-    category,
-    slug,
-    parseError
+    blueprint: { name: title, description: description, author: author, type: type, category: category, tag: 'Community', actions: actions },
+    category: category,
+    slug: slug,
+    parseError: parseError
   };
 }
 
@@ -191,16 +182,16 @@ window.formatCode = function () {
 };
 
 function updatePreviewAndAudit() {
-  const { blueprint, category, slug, parseError } = buildFinalBlueprint();
-  const pretty = JSON.stringify(blueprint, null, 2);
+  const built = buildFinalBlueprint();
+  const pretty = JSON.stringify(built.blueprint, null, 2);
   const previewEl = document.getElementById('sub-preview');
   const auditEl = document.getElementById('sub-audit');
   const pathEl = document.getElementById('sub-target-path');
   const countEl = document.getElementById('sub-action-count');
 
   if (previewEl) previewEl.textContent = pretty;
-  if (pathEl) pathEl.textContent = `${category}/${slug}.json`;
-  if (countEl) countEl.textContent = String(blueprint.actions.length);
+  if (pathEl) pathEl.textContent = built.category + '/' + built.slug + '.json';
+  if (countEl) countEl.textContent = String(built.blueprint.actions.length);
   if (!auditEl) return;
 
   if (!document.getElementById('sub-code')?.value.trim()) {
@@ -209,76 +200,80 @@ function updatePreviewAndAudit() {
     return;
   }
 
-  if (parseError) {
+  if (built.parseError) {
     auditEl.className = 'security-badge danger';
-    auditEl.innerHTML = `<span class="sec-dot"></span><span>JSON Error: ${escapeHtml(parseError)}</span>`;
+    auditEl.innerHTML = '<span class="sec-dot"></span><span>JSON Error: ' + escapeHtml(built.parseError) + '</span>';
     return;
   }
 
   const flags = scanForMalware(pretty);
   if (flags.length > 0) {
     auditEl.className = 'security-badge danger';
-    auditEl.innerHTML = `<span class="sec-dot"></span><span>Blocked — ${escapeHtml(flags.join(' | '))}</span>`;
+    auditEl.innerHTML = '<span class="sec-dot"></span><span>Blocked — ' + escapeHtml(flags.join(' | ')) + '</span>';
   } else {
     auditEl.className = 'security-badge clean';
-    auditEl.innerHTML = `<span class="sec-dot"></span><span>Security Check Passed — ${blueprint.actions.length} valid action(s) ready</span>`;
+    auditEl.innerHTML = '<span class="sec-dot"></span><span>Security Check Passed — ' + built.blueprint.actions.length + ' valid action(s) ready</span>';
   }
 }
-
 window.submitBlueprint = async function () {
-  const { blueprint, category, slug, parseError } = buildFinalBlueprint();
+  const built = buildFinalBlueprint();
+  const bp = built.blueprint;
   const statusEl = document.getElementById('sub-status');
-  const showMsg = (msg, isErr = true) => {
+  function showMsg(msg, isErr) {
     if (!statusEl) return alert(msg);
     statusEl.style.display = 'block';
-    statusEl.className = `alert-box ${isErr ? 'error' : 'success'}`;
+    statusEl.className = 'alert-box ' + (isErr ? 'error' : 'success');
     statusEl.innerHTML = msg;
-  };
+  }
 
-  if (!blueprint.name || slug === 'untitled') return showMsg('Please enter a valid Blueprint Title before submitting.');
-  if (!blueprint.author) return showMsg('Please enter your Creator / Author Name (or link your GitHub account).');
-  if (!blueprint.description) return showMsg('Please enter a short Description.');
-  if (parseError) return showMsg(parseError);
-  if (!blueprint.actions.length) return showMsg('Please paste your exported Studio JSON or actions array before submitting.');
+  if (!bp.name || built.slug === 'untitled') return showMsg('Please enter a valid Blueprint Title before submitting.', true);
+  if (!bp.author) return showMsg('Please enter your Creator / Author Name (or link your GitHub account).', true);
+  if (!bp.description) return showMsg('Please enter a short Description.', true);
+  if (built.parseError) return showMsg(built.parseError, true);
+  if (!bp.actions.length) return showMsg('Please paste your exported Studio JSON or actions array before submitting.', true);
 
-  const pretty = JSON.stringify(blueprint, null, 2);
+  const pretty = JSON.stringify(bp, null, 2);
   const flags = scanForMalware(pretty);
-  if (flags.length > 0) return showMsg('Submission blocked by security scanner: ' + flags.join(', '));
+  if (flags.length > 0) return showMsg('Submission blocked by security scanner: ' + flags.join(', '), true);
 
   const acc = getSavedAccount();
   if (acc && acc.token) {
     showMsg('Uploading directly to GitHub...', false);
     try {
-      const apiUrl = `https://github.com{REPO_OWNER}/${REPO_NAME}/contents/${category}/${slug}.json`;
+      const apiUrl = 'https://github.com' + REPO_OWNER + '/' + REPO_NAME + '/contents/' + built.category + '/' + built.slug + '.json';
       let sha;
-      const checkRes = await fetch(apiUrl, { headers: { Authorization: `Bearer ${acc.token}` } });
+      const checkRes = await fetch(apiUrl, { headers: { Authorization: 'Bearer ' + acc.token } });
       if (checkRes.ok) sha = (await checkRes.json()).sha;
+      const bodyObj = {
+        message: 'Add ' + bp.type + ': ' + bp.name + ' by ' + bp.author,
+        content: btoa(unescape(encodeURIComponent(pretty)))
+      };
+      if (sha) bodyObj.sha = sha;
       const res = await fetch(apiUrl, {
         method: 'PUT',
-        headers: { Authorization: `Bearer ${acc.token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: `Add ${blueprint.type}: ${blueprint.name} by ${blueprint.author}`,
-          content: btoa(unescape(encodeURIComponent(pretty))),
-          ...(sha ? { sha } : {})
-        })
+        headers: { Authorization: 'Bearer ' + acc.token, 'Content-Type': 'application/json' },
+        body: JSON.stringify(bodyObj)
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'GitHub upload failed');
-      showMsg(`Uploaded! View file on <a href="${data.content?.html_url || '#'}" target="_blank" style="color:#4ade80;text-decoration:underline;">GitHub</a>.`, false);
+      const htmlUrl = (data.content && data.content.html_url) || '#';
+      showMsg('Uploaded! View file on <a href="' + htmlUrl + '" target="_blank" style="color:#4ade80;text-decoration:underline;">GitHub</a>.', false);
       return;
     } catch (err) {
-      return showMsg('Direct API upload error: ' + err.message);
+      return showMsg('Direct API upload error: ' + err.message, true);
     }
   }
 
-  const ghNewUrl = `https://github.com{REPO_OWNER}/${REPO_NAME}/new/main/${category}?filename=${encodeURIComponent(slug + '.json')}&value=${encodeURIComponent(pretty)}`;
+  const ghNewUrl = 'https://github.com' + REPO_OWNER + '/' + REPO_NAME + '/new/main/' + built.category + '?filename=' + encodeURIComponent(built.slug + '.json') + '&value=' + encodeURIComponent(pretty);
   window.open(ghNewUrl, '_blank', 'noopener');
   showMsg('Opened pre-filled submission on GitHub! Click "Commit changes" / "Propose new file" on GitHub to finish.', false);
 };
 
 window.switchTab = function (tab) {
   currentTab = tab;
-  document.querySelectorAll('.nav-tab').forEach((btn) => btn.classList.toggle('active', btn.getAttribute('data-tab') === tab));
+  document.querySelectorAll('.nav-tab').forEach(function (btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+  });
   const browseView = document.getElementById('view-browse');
   const submitView = document.getElementById('view-submit');
   const mineBanner = document.getElementById('mine-banner');
@@ -290,7 +285,9 @@ window.switchTab = function (tab) {
 
 window.setFilter = function (filter) {
   currentFilter = filter;
-  document.querySelectorAll('.filter-pill').forEach((btn) => btn.classList.toggle('active', btn.getAttribute('data-filter') === filter));
+  document.querySelectorAll('.filter-pill').forEach(function (btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-filter') === filter);
+  });
   renderCatalog();
 };
 
@@ -305,68 +302,69 @@ function renderCatalog() {
   if (!grid) return;
 
   const acc = getSavedAccount();
-  const filtered = catalogItems.filter((item) => {
+  const filtered = catalogItems.filter(function (item) {
     const cat = (item.category || item.type || '').toLowerCase();
     if (currentTab === 'mine') {
-      if (!acc?.username || (item.author || '').toLowerCase() !== acc.username.toLowerCase()) return false;
+      if (!acc || !acc.username || (item.author || '').toLowerCase() !== acc.username.toLowerCase()) return false;
     } else if (currentFilter !== 'all' && !cat.startsWith(currentFilter.replace(/s$/, ''))) {
       return false;
     }
-    if (search && !`${item.name} ${item.description} ${item.author || ''}`.toLowerCase().includes(search)) return false;
+    if (search && !(item.name + ' ' + item.description + ' ' + (item.author || '')).toLowerCase().includes(search)) return false;
     return true;
   });
 
-  if (countEl) countEl.textContent = `${filtered.length} Blueprint${filtered.length === 1 ? '' : 's'}`;
+  if (countEl) countEl.textContent = filtered.length + ' Blueprint' + (filtered.length === 1 ? '' : 's');
 
-  if (currentTab === 'mine' && !acc?.username) {
-    grid.innerHTML = `<div class="empty-state">Link your GitHub account in the top-right corner to view your uploaded commands, events, and plugins.</div>`;
+  if (currentTab === 'mine' && (!acc || !acc.username)) {
+    grid.innerHTML = '<div class="empty-state">Link your GitHub account in the top-right corner to view your uploaded commands, events, and plugins.</div>';
     return;
   }
 
   if (!filtered.length) {
-    grid.innerHTML = `<div class="empty-state">No blueprints found matching your filter.</div>`;
+    grid.innerHTML = '<div class="empty-state">No blueprints found matching your filter.</div>';
     return;
   }
 
-  grid.innerHTML = filtered.map((item) => {
+  grid.innerHTML = filtered.map(function (item) {
     const origIdx = catalogItems.indexOf(item);
     const kind = (item.type || 'command').toUpperCase();
     const steps = Array.isArray(item.actions) ? item.actions.length : 0;
-    return `
-      <div class="bp-card">
-        <div class="bp-card-top">
-          <div>
-            <div class="bp-title">${escapeHtml(item.name)}</div>
-            <div class="bp-author">by ${escapeHtml(item.author || 'Community')} • ${steps} action${steps === 1 ? '' : 's'}</div>
-          </div>
-          <span class="type-badge">${escapeHtml(kind)}</span>
-        </div>
-        <div class="bp-desc">${escapeHtml(item.description || 'No description provided.')}</div>
-        <div class="bp-actions">
-          <button type="button" class="primary-submit-btn" style="padding:8px 12px;font-size:12px;" onclick="window.copyBlueprintJson(${origIdx})">Copy JSON</button>
-        </div>
-      </div>`;
+    return '<div class="bp-card">' +
+      '<div class="bp-card-top">' +
+        '<div>' +
+          '<div class="bp-title">' + escapeHtml(item.name) + '</div>' +
+          '<div class="bp-author">by ' + escapeHtml(item.author || 'Community') + ' • ' + steps + ' action' + (steps === 1 ? '' : 's') + '</div>' +
+        '</div>' +
+        '<span class="type-badge">' + escapeHtml(kind) + '</span>' +
+      '</div>' +
+      '<div class="bp-desc">' + escapeHtml(item.description || 'No description provided.') + '</div>' +
+      '<div class="bp-actions">' +
+        '<button type="button" class="primary-submit-btn" style="padding:8px 12px;font-size:12px;" onclick="window.copyBlueprintJson(' + origIdx + ')">Copy JSON</button>' +
+      '</div>' +
+    '</div>';
   }).join('');
 }
 
 async function initLibrarySite() {
   renderAccountHeader();
-  ['sub-title', 'sub-author', 'sub-desc', 'sub-type', 'sub-code'].forEach((id) => {
+  ['sub-title', 'sub-author', 'sub-desc', 'sub-type', 'sub-code'].forEach(function (id) {
     const el = document.getElementById(id);
     if (el) el.addEventListener('input', updatePreviewAndAudit);
   });
-const searchEl = document.getElementById('library-search');
-if (searchEl) searchEl.addEventListener('input', renderCatalog);
-updatePreviewAndAudit();
-try {
-let res = await fetch('./catalog.json?t=' + Date.now());
-if (!res.ok) res = await fetch(RAW_CATALOG_URL + '?t=' + Date.now());
-if (res.ok) {
-const data = await res.json();
-if (Array.isArray(data)) catalogItems = data;
+  const searchEl = document.getElementById('library-search');
+  if (searchEl) searchEl.addEventListener('input', renderCatalog);
+  updatePreviewAndAudit();
+
+  try {
+    let res = await fetch('./catalog.json?t=' + Date.now());
+    if (!res.ok) res = await fetch(RAW_CATALOG_URL + '?t=' + Date.now());
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data)) catalogItems = data;
+    }
+  } catch (_) {}
+  renderCatalog();
 }
-} catch (_) {}
-renderCatalog();
-}
+
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initLibrarySite);
 else initLibrarySite();
