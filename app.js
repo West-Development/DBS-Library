@@ -1,7 +1,8 @@
 const REPO_OWNER = 'West-Development';
 const REPO_NAME = 'DBS-Library';
-const RAW_CATALOG_URL = 'https://githubusercontent.com' + REPO_OWNER + '/' + REPO_NAME + '/main/catalog.json';
+const RAW_CATALOG_URL = 'https://raw.githubusercontent.com' + REPO_OWNER + '/' + REPO_NAME + '/main/catalog.json';
 const STORAGE_KEY = 'dbs_library_gh_account';
+const CATALOG_STORAGE_KEY = 'dbs_library_catalog';
 
 let catalogItems = [];
 let currentTab = 'browse';
@@ -257,6 +258,9 @@ window.submitBlueprint = async function () {
     if (!res.ok) throw new Error(data.message || 'Upload failed');
     const htmlUrl = (data.content && data.content.html_url) || '#';
     showMsg('Published! Created <a href="' + htmlUrl + '" target="_blank" style="color:#4ade80;text-decoration:underline;">' + built.category + '/' + built.slug + '.json</a> in DBS-Library.', false);
+    catalogItems.push(Object.assign({}, bp, { slug: built.slug }));
+    try { localStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify(catalogItems)); } catch (_) {}
+    window.switchTab('browse');
   } catch (err) {
     showMsg('Upload error: ' + err.message, true);
   }
@@ -285,8 +289,34 @@ window.setFilter = function (filter) {
   renderCatalog();
 };
 
-window.copyBlueprintJson = function (idx) {
-  if (catalogItems[idx]) navigator.clipboard.writeText(JSON.stringify(catalogItems[idx], null, 2));
+window.importBlueprintToDBS = function (idx) {
+  if (!catalogItems[idx]) return;
+  const data = JSON.stringify(catalogItems[idx], null, 2);
+  const b64 = btoa(unescape(encodeURIComponent(data)));
+  location.href = 'dbs://import?data=' + encodeURIComponent(b64);
+};
+
+window.deleteBlueprint = async function (idx) {
+  const item = catalogItems[idx];
+  if (!item) return;
+  const acc = getSavedAccount();
+  if (!acc || !acc.username || (item.author || '').toLowerCase() !== acc.username.toLowerCase()) return;
+  if (!confirm('Delete "' + escapeHtml(item.name) + '"? This removes it from your uploads.')) return;
+  try {
+    await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'delete',
+        category: item.category,
+        slug: item.slug,
+        author: item.author
+      })
+    });
+  } catch (_) {}
+  catalogItems.splice(idx, 1);
+  try { localStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify(catalogItems)); } catch (_) {}
+  renderCatalog();
 };
 
 function renderCatalog() {
@@ -332,9 +362,10 @@ function renderCatalog() {
         '<span class="type-badge">' + escapeHtml(kind) + '</span>' +
       '</div>' +
       '<div class="bp-desc">' + escapeHtml(item.description || 'No description provided.') + '</div>' +
-      '<div class="bp-actions">' +
-        '<button type="button" class="primary-submit-btn" style="padding:8px 12px;font-size:12px;" onclick="window.copyBlueprintJson(' + origIdx + ')">Copy JSON</button>' +
-      '</div>' +
+        '<div class="bp-actions">' +
+          '<button type="button" class="primary-submit-btn" style="padding:8px 12px;font-size:12px;" onclick="window.importBlueprintToDBS(' + origIdx + ')">Import to DBS App</button>' +
+          (acc && acc.username && (item.author || '').toLowerCase() === acc.username.toLowerCase() ? '<button type="button" class="danger-btn" style="padding:8px 12px;font-size:12px;" onclick="window.deleteBlueprint(' + origIdx + ')">Delete</button>' : '') +
+        '</div>' +
     '</div>';
   }).join('');
 }
@@ -355,6 +386,16 @@ async function initLibrarySite() {
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data)) catalogItems = data;
+    }
+  } catch (_) {}
+  try {
+    const stored = localStorage.getItem(CATALOG_STORAGE_KEY);
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed)) {
+        const existing = catalogItems.map(function (i) { return i.category + '/' + i.slug; });
+        parsed.forEach(function (i) { if (!existing.includes(i.category + '/' + i.slug)) catalogItems.push(i); });
+      }
     }
   } catch (_) {}
   renderCatalog();

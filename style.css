@@ -605,3 +605,9 @@ text-align: center;
 color: #a1a1aa;
 font-size: 13.5px;
 }
+.brand-logo{width:36px;height:36px;border-radius:9px;object-fit:cover}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:#0f0f12}
+::-webkit-scrollbar-thumb{background:#2e2e3a;border-radius:4px}
+*{scrollbar-width:thin;scrollbar-color:#2e2e3a #0f0f12}
+
