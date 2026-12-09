@@ -4,9 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Discord Bot Studio — Community Library</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
+
+  <!-- TOP NAVBAR -->
   <header class="topbar">
     <div class="brand">
       <div class="brand-badge">DBS</div>
@@ -14,49 +16,54 @@
         <div class="brand-title">Discord Bot Studio</div>
         <div class="brand-sub">Community Blueprints &amp; Plugins</div>
       </div>
-      <span id="catalog-count-pill" class="count-pill">0 Blueprints</span>
+      <span id="library-count" class="count-pill">0 Blueprints</span>
     </div>
 
-    <nav class="nav-tabs" id="main-nav-tabs">
-      <button type="button" class="nav-tab active" data-view="browse">Browse Library</button>
-      <button type="button" class="nav-tab" data-view="submit">Submit Blueprint</button>
-      <button type="button" class="nav-tab" data-view="mine">My Uploads</button>
+    <nav class="nav-tabs">
+      <button type="button" class="nav-tab active" data-tab="browse" onclick="window.switchTab('browse')">Browse Library</button>
+      <button type="button" class="nav-tab" data-tab="submit" onclick="window.switchTab('submit')">Submit Blueprint</button>
+      <button type="button" class="nav-tab" data-tab="mine" onclick="window.switchTab('mine')">My Uploads</button>
     </nav>
 
-    <div class="account-area">
-      <button type="button" id="gh-link-btn" class="gh-btn">
-        <span id="gh-btn-avatar" class="gh-avatar-dot"></span>
-        <span id="gh-btn-label">Link GitHub Account</span>
-      </button>
-    </div>
+    <button type="button" id="gh-link-btn" class="gh-btn" onclick="window.openGh()">
+      <span>Link GitHub Account</span>
+    </button>
   </header>
 
+  <!-- MAIN CONTAINER -->
   <main class="container">
-    <!-- ==================== VIEW 1: BROWSE LIBRARY ==================== -->
+
+    <!-- BROWSE & MY UPLOADS VIEW -->
     <section id="view-browse" class="view active">
-      <div class="toolbar">
-        <div class="filter-pills" id="category-filters">
-          <button type="button" class="filter-pill active" data-cat="all">All</button>
-          <button type="button" class="filter-pill" data-cat="commands">Commands</button>
-          <button type="button" class="filter-pill" data-cat="events">Events</button>
-          <button type="button" class="filter-pill" data-cat="plugins">Plugins</button>
+      <div id="mine-banner" class="mine-header" style="display:none; margin-bottom:20px;">
+        <div>
+          <h2 style="font-size:18px; font-weight:700;">My Uploaded Blueprints</h2>
+          <p style="font-size:13px; color:#a1a1aa; margin-top:4px;">View and track every command, event, and plugin credited to your GitHub username.</p>
         </div>
-        <input type="search" id="search-input" class="search-input" placeholder="Search commands, events, plugins, or authors..." />
       </div>
 
-      <div id="catalog-grid" class="card-grid"></div>
+      <div id="browse-toolbar" class="toolbar">
+        <div class="filter-pills">
+          <button type="button" class="filter-pill active" data-filter="all" onclick="window.setFilter('all')">All</button>
+          <button type="button" class="filter-pill" data-filter="commands" onclick="window.setFilter('commands')">Commands</button>
+          <button type="button" class="filter-pill" data-filter="events" onclick="window.setFilter('events')">Events</button>
+          <button type="button" class="filter-pill" data-filter="plugins" onclick="window.setFilter('plugins')">Plugins</button>
+        </div>
+        <input type="text" id="library-search" class="search-input" placeholder="Search blueprints, authors, descriptions..." />
+      </div>
+
+      <div id="library-grid" class="card-grid"></div>
     </section>
 
-    <!-- ==================== VIEW 2: SUBMIT BLUEPRINT ==================== -->
+    <!-- SUBMIT BLUEPRINT VIEW -->
     <section id="view-submit" class="view">
       <div class="submit-layout">
+        <!-- LEFT FORM -->
         <div class="panel-card">
           <div class="panel-header">
             <h2>Submit a Community Blueprint</h2>
             <p>Fill out your details and paste your exported Studio JSON or actions array below. Headers are generated automatically.</p>
           </div>
-
-          <div id="submit-alert" class="alert-box" style="display:none;"></div>
 
           <div class="form-row-2">
             <div class="form-group">
@@ -75,115 +82,51 @@
 
           <div class="form-group">
             <label for="sub-title">Blueprint Title *</label>
-            <input type="text" id="sub-title" placeholder="e.g. Global Ban" />
+            <input type="text" id="sub-title" placeholder="e.g. Advanced Ticket System" />
           </div>
 
           <div class="form-group">
             <label for="sub-desc">Description *</label>
-            <textarea id="sub-desc" rows="2" placeholder="Describe what this command, event, or plugin does..."></textarea>
+            <input type="text" id="sub-desc" placeholder="What does this command, event, or plugin do?" />
           </div>
 
           <div class="form-group">
             <div class="label-row">
               <label for="sub-code">Blueprint JSON or Actions Array *</label>
-              <button type="button" id="format-json-btn" class="mini-btn">Format &amp; Clean JSON</button>
+              <button type="button" class="mini-btn" onclick="window.formatCode()">Format &amp; Clean JSON</button>
             </div>
-            <textarea id="sub-code" rows="12" spellcheck="false" placeholder='Paste your exported Studio .json file OR just the "actions": [ ... ] array here...'></textarea>
+            <textarea id="sub-code" rows="11" placeholder='Paste your exported JSON or ["actions"] array here...'></textarea>
           </div>
 
-          <button type="button" id="submit-blueprint-btn" class="primary-submit-btn">
-            Submit Blueprint to DBS-Library
-          </button>
+          <div id="sub-status" class="alert-box" style="display:none;"></div>
+
+          <button type="button" class="primary-submit-btn" onclick="window.submitBlueprint()">Submit Blueprint to DBS-Library</button>
         </div>
 
+        <!-- RIGHT PREVIEW & SECURITY -->
         <div class="panel-card">
           <div class="panel-header">
             <h2>Live File Preview &amp; Security Audit</h2>
             <p>Every submission is automatically scanned for webhooks, token grabbers, and malicious shell execution.</p>
           </div>
 
-          <div id="security-status-card" class="security-badge pending">
+          <div id="sub-audit" class="security-badge pending">
             <span class="sec-dot"></span>
-            <span id="security-status-text">Waiting for valid blueprint code...</span>
+            <span>Waiting for valid blueprint code...</span>
           </div>
 
           <div class="preview-meta">
-            <span>Target Path: <strong id="preview-filepath">commands/untitled.json</strong></span>
-            <span>Actions: <strong id="preview-action-count">0</strong></span>
+            <span>Target Path: <strong id="sub-target-path">commands/untitled.json</strong></span>
+            <span>Actions: <strong id="sub-action-count">0</strong></span>
           </div>
 
-          <pre id="generated-json-preview" class="code-preview">{}</pre>
+          <pre id="sub-preview" class="code-preview">{}</pre>
         </div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: MY UPLOADS ==================== -->
-    <section id="view-mine" class="view">
-      <div class="panel-card" style="margin-bottom: 20px;">
-        <div class="mine-header">
-          <div>
-            <h2>My Uploaded Blueprints</h2>
-            <p id="mine-subtitle">Link your GitHub account to view and track every command, event, and plugin you have published.</p>
-          </div>
-          <button type="button" id="mine-link-btn" class="primary-submit-btn" style="width:auto;">Link GitHub Account</button>
-        </div>
-      </div>
-      <div id="my-uploads-grid" class="card-grid"></div>
-    </section>
   </main>
 
-  <!-- ==================== MODAL: LINK GITHUB ACCOUNT ==================== -->
-  <div id="gh-link-modal" class="modal-backdrop" style="display:none;">
-    <div class="modal-card">
-      <div class="modal-top">
-        <h3>Link GitHub Account</h3>
-        <button type="button" id="gh-modal-close" class="icon-close-btn">&times;</button>
-      </div>
-      <p class="modal-desc">
-        Enter your GitHub username so your uploads are credited to you and tracked under <strong>My Uploads</strong>.
-      </p>
-
-      <div id="gh-modal-error" class="alert-box error" style="display:none;"></div>
-
-      <div class="form-group">
-        <label for="gh-username-input">GitHub Username *</label>
-        <input type="text" id="gh-username-input" placeholder="e.g. West-Development" />
-      </div>
-
-      <div class="form-group">
-        <label for="gh-token-input">GitHub Personal Access Token (Optional — for 1-Click Direct Upload)</label>
-        <input type="password" id="gh-token-input" placeholder="ghp_xxxxxxxxxxxx (leave blank to submit via GitHub web form)" />
-      </div>
-
-      <div class="modal-actions">
-        <button type="button" id="gh-unlink-btn" class="danger-btn" style="display:none; margin-right:auto;">Unlink Account</button>
-        <button type="button" id="gh-modal-cancel" class="secondary-btn">Cancel</button>
-        <button type="button" id="gh-modal-save" class="primary-submit-btn" style="width:auto;">Save Account</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: INSPECT BLUEPRINT ==================== -->
-  <div id="inspect-modal" class="modal-backdrop" style="display:none;">
-    <div class="modal-card modal-wide">
-      <div class="modal-top">
-        <div>
-          <h3 id="inspect-title">Blueprint</h3>
-          <div id="inspect-meta" class="modal-sub"></div>
-        </div>
-        <button type="button" id="inspect-close" class="icon-close-btn">&times;</button>
-      </div>
-      <p id="inspect-desc" class="modal-desc"></p>
-      <div class="inspect-section-label">Action Steps</div>
-      <ol id="inspect-steps" class="inspect-steps-list"></ol>
-      <div class="inspect-section-label">Raw JSON</div>
-      <pre id="inspect-json" class="code-preview" style="max-height:220px;"></pre>
-      <div class="modal-actions">
-        <button type="button" id="inspect-copy-btn" class="primary-submit-btn" style="width:auto;">Copy JSON</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="app.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
