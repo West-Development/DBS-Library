@@ -265,7 +265,7 @@ window.submitBlueprint = async function () {
     }
   }
 
-  const ghNewUrl = 'https://github.com' + REPO_OWNER + '/' + REPO_NAME + '/new/main/' + built.category + '?filename=' + encodeURIComponent(built.slug + '.json') + '&value=' + encodeURIComponent(pretty);
+  const ghNewUrl = 'https://github.com/' + REPO_OWNER + '/' + REPO_NAME + '/new/main/' + built.category + '?filename=' + encodeURIComponent(built.slug + '.json') + '&value=' + encodeURIComponent(pretty);
   window.open(ghNewUrl, '_blank', 'noopener');
   showMsg('Opened pre-filled submission on GitHub! Click "Commit changes" / "Propose new file" on GitHub to finish.', false);
 };
