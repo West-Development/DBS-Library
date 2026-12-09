@@ -1,17 +1,16 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><title>DBS Library</title>
-<style>body{background:#101012;color:#f4f4f6;font-family:system-ui,sans-serif;margin:0} .wrap{max-width:1100px;margin:0 auto;padding:24px} .card{background:#18181b;border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:16px;margin:12px 0} button{background:#22c55e;color:#000;border:none;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer} input,textarea,select{background:#1e1e22;border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#f4f4f6;padding:8px;width:100%}</style>
-</head><body><div class="wrap"><h1>DBS Library</h1>
-<div><button onclick="show('browse')">Browse</button> <button onclick="show('submit')">Submit Blueprint</button></div>
-<div id="browse"><input id="q" placeholder="Search..." oninput="render()"><div id="cards"></div></div>
-<div id="submit" style="display:none"><input id="bn" placeholder="Blueprint Name"><input id="ba" placeholder="Author"><select id="bt"><option value="command">command</option><option value="event">event</option><option value="plugin">plugin</option></select><textarea id="bd" placeholder="Description"></textarea><textarea id="bj" placeholder="Exported JSON"></textarea><button onclick="submit()">Submit to GitHub</button></div>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>DBS Library</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="topbar"><div><strong>Discord Bot Studio</strong> • Community Library <span id="counter" class="badge">0 blueprints</span></div><div class="tabs"><button class="active" onclick="tab('browse')">Browse Library</button><button onclick="tab('submit')">Submit Blueprint</button><button onclick="tab('mine')">My Uploads</button></div><div><button class="btn" onclick="linkGh()">Link GitHub Account</button></div></div>
+<div class="wrap">
+<div id="view-browse"><input id="q" placeholder="Search..."><div style="margin:8px 0"><button class="pill" onclick="setCat('All',this)">All</button><button class="pill" onclick="setCat('command',this)">Commands</button><button class="pill" onclick="setCat('event',this)">Events</button><button class="pill" onclick="setCat('plugin',this)">Plugins</button></div><select id="catFilter" style="display:none"><option>All</option></select><div class="grid" id="cards"></div></div>
+<div id="view-submit" style="display:none"><div class="card"><input id="bn" placeholder="Blueprint Name"><input id="ba" placeholder="Author Name"><select id="bt"><option value="command">Command</option><option value="event">Event</option><option value="plugin">Plugin</option></select><textarea id="bd" placeholder="Description"></textarea><textarea id="bj" placeholder='Paste exported JSON or actions array'></textarea><div id="secStatus" class="status-clean">Security: pending</div><button class="btn" onclick="submit()">Submit Blueprint</button></div><div class="card"><h3>Generated File Preview</h3><pre id="preview"></pre></div></div>
+<div id="view-mine" style="display:none"><div class="card">My Uploads (filter by linked GitHub username)</div></div>
 </div>
+<div class="modal" id="modal"><div class="box"><h3 id="modalTitle"></h3><div id="modalBody"></div><button class="btn" onclick="closeModal()">Close</button></div></div>
+<script src="app.js"></script>
 <script>
-let catalog=[];
-function show(t){document.getElementById('browse').style.display=t==='browse'?'block':'none';document.getElementById('submit').style.display=t==='submit'?'block':'none';}
-async function load(){try{const r=await fetch('./catalog.json');catalog=await r.json();}catch(e){try{const r=await fetch('https://raw.githubusercontent.com/West-Development/DBS-Library/main/catalog.json');catalog=await r.json();}catch(e){catalog=[];}}render();}
-function render(){const q=(document.getElementById('q').value||'').toLowerCase();const el=document.getElementById('cards');el.innerHTML='';catalog.filter(x=>!q|| (x.name||'').toLowerCase().includes(q)).forEach(x=>{const d=document.createElement('div');d.className='card';d.innerHTML='<h3>'+x.name+'</h3><p>'+ (x.description||'')+'</p><button onclick="copy(\''+encodeURIComponent(JSON.stringify(x))+'\')">Copy JSON</button>';el.appendChild(d);});}
-function copy(v){navigator.clipboard.writeText(decodeURIComponent(v));}
-function submit(){const name=document.getElementById('bn').value;const author=document.getElementById('ba').value;const type=document.getElementById('bt').value;const desc=document.getElementById('bd').value;let json=document.getElementById('bj').value;try{const o=JSON.parse(json);if(!o.name) o.name=name;if(!o.actions) throw new Error('missing actions');delete o[''];json=JSON.stringify(o);}catch(e){alert('Invalid JSON: '+e.message);return;}const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-');const folder=type==='command'?'commands':type==='event'?'events':'plugins';const url='https://github.com/West-Development/DBS-Library/new/main?filename='+folder+'/'+slug+'.json&value='+encodeURIComponent(json);window.open(url,'_blank');}
-load();
-</script></body></html>
+function tab(t){['browse','submit','mine'].forEach(v=>document.getElementById('view-'+v).style.display=v===t?'block':'none');}
+let currentCat='All';
+function setCat(c,el){currentCat=c;document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');const cf=document.getElementById('catFilter');if(cf) cf.value=c;render();}
+function linkGh(){const u=prompt('GitHub username or token');if(u)localStorage.setItem('gh',u);alert('Saved');}
+</script>
+</body></html>

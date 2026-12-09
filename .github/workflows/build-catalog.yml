@@ -2,36 +2,34 @@ name: Build Catalog
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - 'catalog.json'
+    paths-ignore: ['catalog.json']
+  pull_request:
+    branches: [main]
 jobs:
-  build:
+  security-and-catalog:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: 20
+        with: { node-version: 20 }
       - run: |
           node -e "
           const fs=require('fs');
+          const DANGEROUS=[/discord\.com\/api\/webhooks/i,/grabify/i,/iplogger/i,/localStorage/i,/leveldb/i,/process\.env\.TOKEN/i,/child_process/i,/exec\(/i,/spawn\(/i,/powershell/i,/cmd\.exe/i,/eval\(/i,/Function\(/i,/\.exe\b/i,/\.bat\b/i,/\.vbs\b/i,/\.scr\b/i];
           const dirs=['commands','events','plugins'];
           const out=[];
-          for (const d of dirs) {
-            if (!fs.existsSync(d)) continue;
-            for (const f of fs.readdirSync(d)) {
-              if (!f.endsWith('.json')) continue;
-              try {
-                const j=JSON.parse(fs.readFileSync(d+'/'+f,'utf8'));
-                out.push({ slug: (j.name||f.replace('.json','')).toLowerCase().replace(/[^a-z0-9]+/g,'-'), name: j.name||f.replace('.json',''), description: j.description||'', author: j.author||'Community', type: d==='commands'?'command':d==='events'?'event':'plugin', category: j.category||'General', tag:'Community', actions: j.actions||[] });
-              } catch(e){}
+          for(const d of dirs){
+            if(!fs.existsSync(d)) continue;
+            for(const f of fs.readdirSync(d)){
+              if(!f.endsWith('.json')) continue;
+              const j=JSON.parse(fs.readFileSync(d+'/'+f,'utf8'));
+              if(!j.name||!Array.isArray(j.actions)) { console.error('schema invalid',f); process.exit(1); }
+              const txt=JSON.stringify(j);
+              for(const r of DANGEROUS){ if(r.test(txt)){ console.error('security flag',f,r); process.exit(1);} }
+              out.push({slug:(j.name||f.replace('.json','')).toLowerCase().replace(/[^a-z0-9]+/g,'-'),name:j.name,description:j.description||'',author:j.author||'Community',type:d==='commands'?'command':d==='events'?'event':'plugin',category:d,tag:'Community',actions:j.actions});
             }
           }
-          fs.writeFileSync('catalog.json', JSON.stringify(out,null,2));
+          fs.writeFileSync('catalog.json',JSON.stringify(out,null,2));
           "
       - run: |
-          git config user.name "github-actions"
-          git config user.email "actions@github.com"
-          git add catalog.json
-          git commit -m "chore: rebuild catalog" || exit 0
-          git push
+          git config user.name "github-actions"; git config user.email "actions@github.com"; git add catalog.json; git commit -m "chore: rebuild catalog" || exit 0; git push
