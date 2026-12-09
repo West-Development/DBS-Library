@@ -1,0 +1,37 @@
+name: Build Catalog
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'catalog.json'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          node -e "
+          const fs=require('fs');
+          const dirs=['commands','events','plugins'];
+          const out=[];
+          for (const d of dirs) {
+            if (!fs.existsSync(d)) continue;
+            for (const f of fs.readdirSync(d)) {
+              if (!f.endsWith('.json')) continue;
+              try {
+                const j=JSON.parse(fs.readFileSync(d+'/'+f,'utf8'));
+                out.push({ slug: (j.name||f.replace('.json','')).toLowerCase().replace(/[^a-z0-9]+/g,'-'), name: j.name||f.replace('.json',''), description: j.description||'', author: j.author||'Community', type: d==='commands'?'command':d==='events'?'event':'plugin', category: j.category||'General', tag:'Community', actions: j.actions||[] });
+              } catch(e){}
+            }
+          }
+          fs.writeFileSync('catalog.json', JSON.stringify(out,null,2));
+          "
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add catalog.json
+          git commit -m "chore: rebuild catalog" || exit 0
+          git push
