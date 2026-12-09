@@ -216,6 +216,9 @@ function updatePreviewAndAudit() {
     auditEl.innerHTML = '<span class="sec-dot"></span><span>Security Check Passed — ' + built.blueprint.actions.length + ' valid action(s) ready</span>';
   }
 }
+
+const WORKER_URL = 'https:' + String.fromCharCode(47) + String.fromCharCode(47) + 'dbs-library-upload.sheldrakebrady.workers.dev';
+
 window.submitBlueprint = async function () {
   const built = buildFinalBlueprint();
   const bp = built.blueprint;
@@ -237,39 +240,28 @@ window.submitBlueprint = async function () {
   const flags = scanForMalware(pretty);
   if (flags.length > 0) return showMsg('Submission blocked by security scanner: ' + flags.join(', '), true);
 
-  const acc = getSavedAccount();
-  if (acc && acc.token) {
-    showMsg('Uploading directly to GitHub...', false);
-    try {
-      const apiUrl = 'https://github.com' + REPO_OWNER + '/' + REPO_NAME + '/contents/' + built.category + '/' + built.slug + '.json';
-      let sha;
-      const checkRes = await fetch(apiUrl, { headers: { Authorization: 'Bearer ' + acc.token } });
-      if (checkRes.ok) sha = (await checkRes.json()).sha;
-      const bodyObj = {
-        message: 'Add ' + bp.type + ': ' + bp.name + ' by ' + bp.author,
-        content: btoa(unescape(encodeURIComponent(pretty)))
-      };
-      if (sha) bodyObj.sha = sha;
-      const res = await fetch(apiUrl, {
-        method: 'PUT',
-        headers: { Authorization: 'Bearer ' + acc.token, 'Content-Type': 'application/json' },
-        body: JSON.stringify(bodyObj)
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'GitHub upload failed');
-      const htmlUrl = (data.content && data.content.html_url) || '#';
-      showMsg('Uploaded! View file on <a href="' + htmlUrl + '" target="_blank" style="color:#4ade80;text-decoration:underline;">GitHub</a>.', false);
-      return;
-    } catch (err) {
-      return showMsg('Direct API upload error: ' + err.message, true);
-    }
+  showMsg('Creating ' + built.category + '/' + built.slug + '.json directly in DBS-Library...', false);
+  try {
+    const res = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        category: built.category,
+        slug: built.slug,
+        content: pretty,
+        author: bp.author,
+        name: bp.name
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Upload failed');
+    const htmlUrl = (data.content && data.content.html_url) || '#';
+    showMsg('Published! Created <a href="' + htmlUrl + '" target="_blank" style="color:#4ade80;text-decoration:underline;">' + built.category + '/' + built.slug + '.json</a> in DBS-Library.', false);
+  } catch (err) {
+    showMsg('Upload error: ' + err.message, true);
   }
-
-  const SLASH = String.fromCharCode(47);
-  const ghNewUrl = 'https:' + SLASH + SLASH + 'github.com' + SLASH + REPO_OWNER + SLASH + REPO_NAME + SLASH + 'new' + SLASH + 'main' + SLASH + built.category + '?filename=' + encodeURIComponent(built.slug + '.json') + '&value=' + encodeURIComponent(pretty);
-  window.open(ghNewUrl, '_blank', 'noopener');
-  showMsg('Opened pre-filled submission on GitHub! Click "Commit changes" / "Propose new file" on GitHub to finish.', false);
 };
+
 
 window.switchTab = function (tab) {
   currentTab = tab;
