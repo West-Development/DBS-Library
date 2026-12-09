@@ -1,0 +1,100 @@
+{
+  "name": "1",
+  "description": "2",
+  "author": "wESTYASV",
+  "type": "command",
+  "category": "commands",
+  "tag": "Community",
+  "actions": [
+    {
+      "type": "role_permission",
+      "label": "Role Permission",
+      "data": {
+        "roleIds": "",
+        "errorMsg": "Permission Denied you need {role} to use this command"
+      },
+      "summary": "roleIds: | errorMsg: Permission Denied you need {role} to us"
+    },
+    {
+      "type": "slash_command",
+      "label": "Slash Command",
+      "data": {
+        "triggerName": "rolestrip",
+        "description": "remove all roles from a user"
+      },
+      "summary": "triggerName: rolestrip | description: remove all roles from a user"
+    },
+    {
+      "type": "user_argument",
+      "label": "User Argument",
+      "data": {
+        "optionName": "user",
+        "description": "member to strip roles from",
+        "required": true
+      },
+      "summary": "optionName: user | description: member to strip roles from | required: true"
+    },
+    {
+      "type": "strip_roles",
+      "label": "Strip All Roles from Member",
+      "data": {
+        "reason": ""
+      },
+      "summary": ""
+    },
+    {
+      "type": "add_role",
+      "label": "Add Role",
+      "data": {
+        "roleId": ""
+      },
+      "summary": "roleId:  "
+    },
+    {
+      "type": "create_embed",
+      "label": "Create Embed",
+      "data": {
+        "channelId": "",
+        "content": "",
+        "color": "#2b2d31",
+        "ephemeral": false
+      },
+      "summary": "color: #2b2d31"
+    },
+    {
+      "type": "embed_title",
+      "label": "Embed Title",
+      "data": {
+        "title": "Roles Stripped",
+        "url": ""
+      },
+      "summary": "title: Roles Stripped"
+    },
+    {
+      "type": "send_message",
+      "label": "Send Message",
+      "data": {
+        "message": "Stripped all roles from {target} and assigned {role}.",
+        "ephemeral": false
+      },
+      "summary": "message: Stripped all roles from {target} and assigned {role}."
+    },
+    {
+      "type": "embed_footer",
+      "label": "Embed Footer",
+      "data": {
+        "text": "{server}",
+        "iconUrl": ""
+      },
+      "summary": "text: {server}"
+    },
+    {
+      "type": "embed_timestamp",
+      "label": "Embed Date & Time Stamp",
+      "data": {
+        "enabled": true
+      },
+      "summary": "enabled: true"
+    }
+  ]
+}
