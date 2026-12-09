@@ -43,6 +43,7 @@ function renderAccountHeader() {
     updatePreviewAndAudit();
   }
 }
+
 window.openGh = function () {
   let modal = document.getElementById('gh-link-modal');
   if (!modal) {
@@ -83,7 +84,6 @@ window.openGh = function () {
   document.getElementById('gh-modal-unlink').style.display = (acc && acc.username) ? 'inline-block' : 'none';
   modal.style.display = 'flex';
 };
-
 window.closeGh = function () {
   const modal = document.getElementById('gh-link-modal');
   if (modal) modal.style.display = 'none';
@@ -115,6 +115,7 @@ window.saveGh = async function () {
   window.closeGh();
   renderCatalog();
 };
+
 function escapeHtml(str) {
   return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
